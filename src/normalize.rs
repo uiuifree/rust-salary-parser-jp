@@ -181,10 +181,9 @@ fn merge_comma_runs(toks: Vec<Tok>) -> Vec<Tok> {
     while let Some(tok) = it.next() {
         match tok {
             Tok::Ch(',') => {
-                if let (Some(Tok::Num(run)), Some(Tok::Num(_))) = (out.last_mut(), it.peek()) {
-                    if let Some(Tok::Num(next)) = it.next() {
-                        run.push_str(&next);
-                    }
+                if let (Some(Tok::Num(run)), Some(Tok::Num(next))) = (out.last_mut(), it.peek()) {
+                    run.push_str(next);
+                    it.next();
                 } else {
                     out.push(Tok::Ch(','));
                 }
@@ -225,9 +224,7 @@ fn strip_bonus_noise(toks: &[Tok]) -> Vec<Tok> {
                 continue;
             }
         }
-        if let Some(tok) = toks.get(i) {
-            out.push(tok.clone());
-        }
+        out.extend(toks.get(i).cloned());
         i += 1;
     }
     out
@@ -255,9 +252,7 @@ fn rewrite_yen_symbol(toks: &[Tok]) -> Vec<Tok> {
             i += 1;
             continue;
         }
-        if let Some(tok) = toks.get(i) {
-            out.push(tok.clone());
-        }
+        out.extend(toks.get(i).cloned());
         i += 1;
     }
     out
@@ -354,9 +349,7 @@ fn expand_oku(toks: &[Tok]) -> Vec<Tok> {
                 }
             }
         }
-        if let Some(tok) = toks.get(i) {
-            out.push(tok.clone());
-        }
+        out.extend(toks.get(i).cloned());
         i += 1;
     }
     out
@@ -422,9 +415,7 @@ fn expand_man(toks: &[Tok]) -> Vec<Tok> {
                 }
             }
         }
-        if let Some(tok) = toks.get(i) {
-            out.push(tok.clone());
-        }
+        out.extend(toks.get(i).cloned());
         i += 1;
     }
     out
@@ -474,9 +465,7 @@ fn align_units(toks: &[Tok], has_context: bool) -> Vec<Tok> {
             i += 3; // 「円」は次の周回で通常どおり出力する
             continue;
         }
-        if let Some(tok) = toks.get(i) {
-            merged.push(tok.clone());
-        }
+        merged.extend(toks.get(i).cloned());
         i += 1;
     }
     // 範囲区切り直前の数値へ円を補う。ただし範囲の右側が金額のときに限る

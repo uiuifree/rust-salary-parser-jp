@@ -185,9 +185,7 @@ fn try_candidate(
 
 /// 最初のエラーのみを保持する。
 fn defer(slot: &mut Option<ParseError>, error: ParseError) {
-    if slot.is_none() {
-        *slot = Some(error);
-    }
+    slot.get_or_insert(error);
 }
 
 /// `start` 位置から金額表現を読む。
